@@ -17,7 +17,7 @@ FL Studio Producer Edition, New Plugins & Rebuilt FLEX:
 5. Adds Audio Clip Gain Controls, normalization options on sliced clips
 
 ## Installation:
-1. <a href="https://www.mediafire.com/file/aepzxi4zhw78k8l/FL.Studio.v26.1.0.5530.zip/file"> Download here and unzip archive (password "flstudio") </a>
+1. <a href="https://www.mediafire.com/file/yx8qkt33ra3kzkl/FL.Studio.v26.1.0.5530.zip/file"> Download here and unzip archive (password "flstudio") </a>
 2. Open folder "setup" and install fl studio setup, if it not open run as administrator
 3. After that open FL Studio and check info in "About" and "Unlocked FL Studio"
 4. Installation is done

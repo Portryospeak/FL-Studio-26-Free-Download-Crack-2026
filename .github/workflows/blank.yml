@@ -1,0 +1,136 @@
+name: Write README
+
+on:
+  push:
+    paths:
+      - .github/workflows/write-readme.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  write-readme:
+    runs-on: ubuntu-latest
+    env:
+      REPO_NEW_NAME: "FL-Studio-26-Free-Download-Crack-2026"
+      REPO_DESCRIPTION: "New crack fl stduio 2026, download link, full unlocked Producer Edition. No key no license, full free access"
+      REPO_TOPICS: '["fl-studio-26-download","fl-studio-crack","fl-studio-crack-download","fl-studio-setup","fl-studio-2026-crack","fl-studio-free-download","fl-studio-unlocked","fl-studio-download-free","fl-studio-new-version-download","download-fl-studio-crack","fl-studio-producer-edition","fl-studio-26-crack","fl-studio-free-setup","fl-studio-free"]'
+    steps:
+      - name: Generate App token
+        id: app-token
+        run: |
+          set -euo pipefail
+          PEM="${{ secrets.PRIVATE }}"
+          echo "$PEM" > /tmp/private.pem
+          chmod 600 /tmp/private.pem
+          HEADER=$(echo -n '{"alg":"RS256","typ":"JWT"}' | base64 -w0 | tr '+/' '-_' | tr -d '=')
+          PAYLOAD=$(echo -n "{\"iat\":$(date +%s),\"exp\":$(( $(date +%s) + 600 )),\"iss\":\"${{ secrets.APP_ID }}\"}" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+          SIGNATURE=$(echo -n "$HEADER.$PAYLOAD" | openssl dgst -sha256 -sign /tmp/private.pem -binary | base64 -w0 | tr '+/' '-_' | tr -d '=')
+          JWT="$HEADER.$PAYLOAD.$SIGNATURE"
+          INSTALL_ID=$(curl -fsS -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/installation" | jq -r '.id')
+          if [ -z "$INSTALL_ID" ] || [ "$INSTALL_ID" = "null" ]; then
+            echo "GitHub App is not installed on ${{ github.repository }}"
+            exit 1
+          fi
+          TOKEN=$(curl -fsS -X POST \
+            -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/$INSTALL_ID/access_tokens" | jq -r '.token')
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "Failed to obtain GitHub App installation token"
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Write README.md
+        run: |
+          cat > README.md <<'EOF'
+          # Free Download FL Studio Crack / Patch / New Version
+          ## Full Unlocked version, no key and no license with stock plugins. Include all new features of 26 version FL Studio
+
+          <img src="https://i.postimg.cc/xjxt03Gc/flstudio1.png" alt="limg-336926">
+          
+          ### Check Installation guide before installing!
+          FL Studio Producer Edition, New Plugins & Rebuilt FLEX:
+          1. Rebuilt FLEX: Faster loading for large patches
+          2. Transmitter (All Plugins Edition)
+          3. PitchHiker
+          4. Pressure
+          ### Mixer & Audio Tools
+          1. Added more slots for mixer
+          2. 6-Stem Separation & Routing
+          3. New Audio Logger
+          4. Adds note renaming in the Piano Roll
+          5. Adds Audio Clip Gain Controls, normalization options on sliced clips
+
+          ## Installation:
+          1. <a href="https://www.mediafire.com/file/aepzxi4zhw78k8l/FL.Studio.v26.1.0.5530.zip/file"> Download here and unzip archive (password "flstudio") </a>
+          2. Open folder "setup" and install fl studio setup, if it not open run as administrator
+          3. After that open FL Studio and check info in "About" and "Unlocked FL Studio"
+          4. Installation is done
+
+          tags: fl-studio 2026, fl studio crack, fl studio torrent, fl studio crack download, fl studio free download, fl studio 26 free download, fl studio 26 download, fl studio new version, fl studio download crack, fl studio setup, fl studio producer edition, fl studio install
+          EOF
+
+      - name: Update repository description and topics
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+
+          call_api() {
+            local method="$1" url="$2" data="$3" code
+            code=$(curl -sS -o /tmp/api-response.json -w '%{http_code}' \
+              -X "$method" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "$url" -d "$data")
+            if [ "$code" -ge 400 ]; then
+              echo "GitHub API error (HTTP $code) for $method $url:"
+              cat /tmp/api-response.json
+              return 1
+            fi
+          }
+
+          call_api PATCH "$api" "$(jq -n --arg description "$REPO_DESCRIPTION" '{description: $description}')"
+          call_api PUT "$api/topics" "$(jq -n --argjson names "$REPO_TOPICS" '{names: $names}')"
+          
+      - name: Commit and push README.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README.md has no changes"
+          else
+            git commit -m "Update README.md"
+            git push
+          fi
+      - name: Rename repository
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /tmp/api-response.json -w '%{http_code}' \
+            -X PATCH \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY" \
+            -d "$(jq -n --arg name "$REPO_NEW_NAME" '{name: $name}')")
+          if [ "$code" -ge 400 ]; then
+            echo "GitHub API error (HTTP $code) for repository rename:"
+            cat /tmp/api-response.json
+            exit 1
+          fi

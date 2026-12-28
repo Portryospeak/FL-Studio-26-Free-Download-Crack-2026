@@ -3,7 +3,7 @@
 
 <img src="https://i.postimg.cc/xjxt03Gc/flstudio1.png" alt="limg-336926">
 
-### Check Installation guide before installing!
+### Check Installation guide before installing
 FL Studio Producer Edition, New Plugins & Rebuilt FLEX:
 1. Rebuilt FLEX: Faster loading for large patches
 2. Transmitter (All Plugins Edition)
